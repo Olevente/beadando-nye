@@ -1,0 +1,67 @@
+
+package hu.egyetem.rushhour.model;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class BoardTest {
+
+    @Test
+    void shouldAddAndFindVehicle() {
+        Board board = new Board(6);
+        Vehicle vehicle = new Vehicle('A', 2, true, 2, 0);
+
+        board.addVehicle(vehicle);
+
+        assertTrue(board.getVehicle('A').isPresent());
+        assertEquals(1, board.getVehicles().size());
+    }
+
+    @Test
+    void shouldRejectVehicleOutsideBoard() {
+        Board board = new Board(6);
+        Vehicle vehicle = new Vehicle('A', 2, true, 2, 5);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> board.addVehicle(vehicle));
+    }
+
+    @Test
+    void shouldRejectOverlappingVehicles() {
+        Board board = new Board(6);
+        board.addVehicle(new Vehicle('A', 2, true, 2, 0));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> board.addVehicle(
+                        new Vehicle('B', 2, false, 1, 1)));
+    }
+
+    @Test
+    void shouldMoveVehicleWhenPathIsClear() {
+        Board board = new Board(6);
+        board.addVehicle(new Vehicle('A', 2, true, 2, 0));
+
+        assertTrue(board.moveVehicle('A', 2));
+        assertEquals(2, board.getVehicle('A').orElseThrow().getColumn());
+    }
+
+    @Test
+    void shouldRejectMoveIntoAnotherVehicle() {
+        Board board = new Board(6);
+        board.addVehicle(new Vehicle('A', 2, true, 2, 0));
+        board.addVehicle(new Vehicle('B', 2, false, 1, 3));
+
+        assertFalse(board.moveVehicle('A', 2));
+        assertEquals(0, board.getVehicle('A').orElseThrow().getColumn());
+    }
+
+    @Test
+    void shouldRejectUnknownVehicle() {
+        Board board = new Board(6);
+
+        assertFalse(board.moveVehicle('Z', 1));
+    }
+}
