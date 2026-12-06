@@ -64,4 +64,33 @@ class BoardTest {
 
         assertFalse(board.moveVehicle('Z', 1));
     }
+
+
+    @Test
+    void shouldNotJumpOverAnotherVehicle() {
+        Board board = new Board(6);
+
+        board.addVehicle(new Vehicle('A', 2, true, 2, 0));
+        board.addVehicle(new Vehicle('B', 2, false, 1, 2));
+
+        assertFalse(board.moveVehicle('A', 3));
+
+        assertEquals(
+                0,
+                board.getVehicle('A').orElseThrow().getColumn());
+    }
+
+    @Test
+    void shouldMoveVerticalVehicle() {
+        Board board = new Board(6);
+
+        board.addVehicle(new Vehicle('A', 2, false, 0, 0));
+
+        assertTrue(board.moveVehicle('A', 2));
+
+        assertEquals(
+                2,
+                board.getVehicle('A').orElseThrow().getRow());
+    }
+
 }

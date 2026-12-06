@@ -9,42 +9,70 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * A Rush Hour játék játéktáblája.
+ * A Rush Hour játék játéktábláját reprezentálja.
+ * Kezeli a járművek elhelyezését és mozgatását.
  */
-public class Board {
+public final class Board {
 
+    /** A négyzet alakú játéktábla mérete. */
     private final int size;
+
+    /** A táblán elhelyezett járművek azonosító szerint. */
     private final Map<Character, Vehicle> vehicles;
 
-    public Board(int size) {
-        if (size <= 0) {
+    /**
+     * Létrehoz egy üres játéktáblát.
+     *
+     * @param boardSize a tábla oldalának mérete
+     */
+    public Board(final int boardSize) {
+        if (boardSize <= 0) {
             throw new IllegalArgumentException(
                     "A tábla mérete pozitív kell legyen.");
         }
 
-        this.size = size;
+        this.size = boardSize;
         this.vehicles = new LinkedHashMap<>();
     }
 
+    /**
+     * Visszaadja a tábla méretét.
+     *
+     * @return a tábla oldalának mérete
+     */
     public int getSize() {
         return size;
     }
 
+    /**
+     * Visszaadja a táblán található járműveket.
+     *
+     * @return a járművek nem módosítható listája
+     */
     public List<Vehicle> getVehicles() {
         return Collections.unmodifiableList(
                 new ArrayList<>(vehicles.values()));
     }
 
-    public Optional<Vehicle> getVehicle(char id) {
+    /**
+     * Megkeres egy járművet az azonosítója alapján.
+     *
+     * @param vehicleId a keresett jármű azonosítója
+     * @return a jármű, ha megtalálható
+     */
+    public Optional<Vehicle> getVehicle(final char vehicleId) {
         return Optional.ofNullable(
-                vehicles.get(Character.toUpperCase(id)));
+                vehicles.get(Character.toUpperCase(vehicleId)));
     }
 
     /**
-     * Elhelyez egy járművet, ha az nem ütközik másikkal
-     * és teljes egészében a táblán belül marad.
+     * Elhelyez egy járművet a táblán.
+     *
+     * @param vehicle az elhelyezendő jármű
+     * @throws IllegalArgumentException ha a jármű null,
+     * már létezik, kilóg a tábláról vagy ütközik
      */
-    public void addVehicle(Vehicle vehicle) {
+    public void addVehicle(final Vehicle vehicle) {
         if (vehicle == null) {
             throw new IllegalArgumentException(
                     "A jármű nem lehet null.");
@@ -69,53 +97,89 @@ public class Board {
     }
 
     /**
-     * Megpróbálja elmozdítani a járművet a saját
-     * tengelye mentén, a megadott számú mezővel.
-     * A táblán kívülre csúszás itt még nem megengedett.
+     * Megpróbálja elmozdítani a járművet a saját tengelye mentén.
+     * Minden köztes mezőnek szabadnak kell lennie.
+     *
+     * @param vehicleId a mozgatandó jármű azonosítója
+     * @param distance az elmozdulás mezőkben, előjelesen
+     * @return igaz, ha a mozgatás sikeres volt
      */
-    public boolean moveVehicle(char id, int distance) {
-        Vehicle vehicle = vehicles.get(Character.toUpperCase(id));
+    public boolean moveVehicle(
+            final char vehicleId,
+            final int distance) {
+
+        Vehicle vehicle = vehicles.get(
+                Character.toUpperCase(vehicleId));
 
         if (vehicle == null || distance == 0) {
             return false;
         }
 
-        int newRow = vehicle.getRow();
-        int newColumn = vehicle.getColumn();
-
-        if (vehicle.isHorizontal()) {
-            newColumn += distance;
-        } else {
-            newRow += distance;
+        if (Math.abs((long) distance) > size) {
+            return false;
         }
 
-        Vehicle movedVehicle = vehicle.moveTo(newRow, newColumn);
+        int direction = distance > 0 ? 1 : -1;
+        int steps = Math.abs(distance);
 
-        if (!isInsideBoard(movedVehicle)
-                || overlapsAny(movedVehicle, vehicle.getId())) {
-            return false;
+        Vehicle movedVehicle = vehicle;
+
+        for (int step = 1; step <= steps; step++) {
+            int newRow = vehicle.getRow();
+            int newColumn = vehicle.getColumn();
+
+            if (vehicle.isHorizontal()) {
+                newColumn += step * direction;
+            } else {
+                newRow += step * direction;
+            }
+
+            movedVehicle = vehicle.moveTo(newRow, newColumn);
+
+            if (!isInsideBoard(movedVehicle)
+                    || overlapsAny(movedVehicle, vehicle.getId())) {
+                return false;
+            }
         }
 
         vehicles.put(vehicle.getId(), movedVehicle);
         return true;
     }
 
-    private boolean isInsideBoard(Vehicle vehicle) {
+    /**
+     * Ellenőrzi, hogy a jármű teljes egészében a táblán belül van-e.
+     *
+     * @param vehicle az ellenőrizendő jármű
+     * @return igaz, ha a jármű minden mezője a táblán belül van
+     */
+    private boolean isInsideBoard(final Vehicle vehicle) {
         if (vehicle.getRow() >= size || vehicle.getColumn() >= size) {
             return false;
         }
 
         int endRow = vehicle.getRow()
                 + (vehicle.isHorizontal() ? 0 : vehicle.getLength() - 1);
+
         int endColumn = vehicle.getColumn()
                 + (vehicle.isHorizontal() ? vehicle.getLength() - 1 : 0);
 
         return endRow < size && endColumn < size;
     }
 
-    private boolean overlapsAny(Vehicle candidate, Character ignoredId) {
+    /**
+     * Ellenőrzi, hogy a jelölt jármű ütközik-e másik járművel.
+     *
+     * @param candidate az ellenőrizendő jármű
+     * @param ignoredId a figyelmen kívül hagyandó azonosító
+     * @return igaz, ha ütközés található
+     */
+    private boolean overlapsAny(
+            final Vehicle candidate,
+            final Character ignoredId) {
+
         for (Vehicle other : vehicles.values()) {
-            if (ignoredId != null && other.getId() == ignoredId) {
+            if (ignoredId != null
+                    && other.getId() == ignoredId) {
                 continue;
             }
 
@@ -127,20 +191,34 @@ public class Board {
         return false;
     }
 
-    private boolean overlaps(Vehicle first, Vehicle second) {
+    /**
+     * Megvizsgálja, hogy két jármű foglal-e közös mezőt.
+     *
+     * @param first az első jármű
+     * @param second a második jármű
+     * @return igaz, ha a két jármű átfedi egymást
+     */
+    private boolean overlaps(
+            final Vehicle first,
+            final Vehicle second) {
+
         for (int firstOffset = 0;
              firstOffset < first.getLength();
              firstOffset++) {
+
             int firstRow = first.getRow()
                     + (first.isHorizontal() ? 0 : firstOffset);
+
             int firstColumn = first.getColumn()
                     + (first.isHorizontal() ? firstOffset : 0);
 
             for (int secondOffset = 0;
                  secondOffset < second.getLength();
                  secondOffset++) {
+
                 int secondRow = second.getRow()
                         + (second.isHorizontal() ? 0 : secondOffset);
+
                 int secondColumn = second.getColumn()
                         + (second.isHorizontal() ? secondOffset : 0);
 
