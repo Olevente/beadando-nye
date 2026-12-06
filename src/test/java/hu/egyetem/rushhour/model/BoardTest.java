@@ -93,4 +93,24 @@ class BoardTest {
                 board.getVehicle('A').orElseThrow().getRow());
     }
 
+    @Test
+    void shouldSetTargetVehicle() {
+        Board board = new Board(6);
+        Vehicle target = new Vehicle('A', 2, true, 2, 0);
+        board.addVehicle(target);
+
+        board.setTargetVehicle('A');
+
+        assertFalse(board.isTargetAtExit());
+    }
+
+    @Test
+    void shouldDetectTargetAtExit() {
+        Board board = new Board(6);
+        Vehicle target = new Vehicle('A', 2, true, 2, 4);
+        board.addVehicle(target);
+        board.setTargetVehicle('A');
+
+        assertTrue(board.isTargetAtExit());
+    }
 }

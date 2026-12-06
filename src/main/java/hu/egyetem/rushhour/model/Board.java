@@ -13,17 +13,16 @@ import java.util.Optional;
  * Kezeli a járművek elhelyezését és mozgatását.
  */
 public final class Board {
-
-    /** A négyzet alakú játéktábla mérete. */
+    /** A tábla mérete. */
     private final int size;
-
-    /** A táblán elhelyezett járművek azonosító szerint. */
+    /** A táblán lévő járművek. */
     private final Map<Character, Vehicle> vehicles;
 
-    /**
-     * Létrehoz egy üres játéktáblát.
-     *
-     * @param boardSize a tábla oldalának mérete
+    /** A céljármű azonosítója. */
+    private Character targetVehicleId;
+
+    /** Létrehoz egy új játéktáblát.
+     * @param boardSize a tábla mérete
      */
     public Board(final int boardSize) {
         if (boardSize <= 0) {
@@ -66,11 +65,52 @@ public final class Board {
     }
 
     /**
-     * Elhelyez egy járművet a táblán.
+     * Beállítja a céljárművet.
      *
-     * @param vehicle az elhelyezendő jármű
-     * @throws IllegalArgumentException ha a jármű null,
-     * már létezik, kilóg a tábláról vagy ütközik
+     * @param vehicleId a céljármű azonosítója
+     */
+    public void setTargetVehicle(final char vehicleId) {
+        char id = Character.toUpperCase(vehicleId);
+
+        if (!vehicles.containsKey(id)) {
+            throw new IllegalArgumentException(
+                    "A céljármű nem található a táblán.");
+        }
+
+        Vehicle vehicle = vehicles.get(id);
+        if (!vehicle.isHorizontal()) {
+            throw new IllegalArgumentException(
+                    "A céljárműnek vízszintesnek kell lennie.");
+        }
+
+        targetVehicleId = id;
+    }
+    /**
+     * @return true, ha a céljármű elérte a kijáratot
+     */
+    public boolean isTargetAtExit() {
+        if (targetVehicleId == null) {
+            return false;
+        }
+
+        Vehicle target = vehicles.get(targetVehicleId);
+
+        return target.getColumn() + target.getLength() == size;
+    }
+    /**
+     * Eltávolítja a céljárművet a tábláról.
+     */
+    public void removeTargetVehicle() {
+        if (targetVehicleId != null) {
+            vehicles.remove(targetVehicleId);
+            targetVehicleId = null;
+        }
+    }
+
+    /**
+     * Hozzáad egy járművet a táblához.
+     *
+     * @param vehicle a hozzáadandó jármű
      */
     public void addVehicle(final Vehicle vehicle) {
         if (vehicle == null) {
@@ -231,4 +271,5 @@ public final class Board {
 
         return false;
     }
+
 }
