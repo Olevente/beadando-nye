@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Scanner;
 
 /**
@@ -187,9 +188,15 @@ public final class Main {
 
                 System.out.println("\nA számítógép gondolkodik...");
 
-                if (aiPlayer.makeMove(game)) {
-                    System.out.println(
-                            "A számítógép végrehajtotta a lépését.");
+                Optional<AIPlayer.MoveResult> aiMove =
+                        aiPlayer.makeMoveWithDetails(game);
+                if (aiMove.isPresent()) {
+                    AIPlayer.MoveResult move = aiMove.orElseThrow();
+                    String direction = getDirection(move);
+                    System.out.println("A számítógép a "
+                            + move.vehicleId() + " járművet "
+                            + Math.abs(move.distance())
+                            + " mezővel " + direction + " mozgatta.");
                     continue;
                 }
 
@@ -338,6 +345,14 @@ public final class Main {
         } catch (IOException exception) {
             System.out.println("Pályamentési hiba: " + exception.getMessage());
         }
+    }
+
+    private static String getDirection(
+            final AIPlayer.MoveResult move) {
+        if (move.horizontal()) {
+            return move.distance() > 0 ? "jobbra" : "balra";
+        }
+        return move.distance() > 0 ? "lefelé" : "felfelé";
     }
 
     /**
