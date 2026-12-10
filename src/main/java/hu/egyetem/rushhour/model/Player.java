@@ -74,4 +74,17 @@ public final class Player {
     public void recordWin() {
         wins++;
     }
+    /**
+     * Visszaállítja a játékos győzelmeinek számát.
+     *
+     * @param savedWins a visszaállítandó győzelmek száma
+     */
+    public void restoreWins(final int savedWins) {
+        if (savedWins < 0) {
+            throw new IllegalArgumentException(
+                    "A győzelmek száma nem lehet negatív.");
+        }
+
+        wins = savedWins;
+    }
 }

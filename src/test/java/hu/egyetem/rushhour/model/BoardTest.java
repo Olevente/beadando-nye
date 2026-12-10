@@ -65,7 +65,6 @@ class BoardTest {
         assertFalse(board.moveVehicle('Z', 1));
     }
 
-
     @Test
     void shouldNotJumpOverAnotherVehicle() {
         Board board = new Board(6);
@@ -112,5 +111,68 @@ class BoardTest {
         board.setTargetVehicle('A');
 
         assertTrue(board.isTargetAtExit());
+    }
+
+    @Test
+    void shouldCreateRectangularBoard() {
+        Board board = new Board(6, 12);
+
+        assertEquals(6, board.getRows());
+        assertEquals(12, board.getColumns());
+        assertEquals(6, board.getSize());
+    }
+
+    @Test
+    void shouldRejectInvalidBoardDimensions() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new Board(0, 12));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new Board(6, 0));
+    }
+
+    @Test
+    void shouldAllowVehicleAtRightEdgeOfRectangularBoard() {
+        Board board = new Board(6, 12);
+
+        board.addVehicle(new Vehicle('A', 2, true, 2, 10));
+
+        assertEquals(
+                10,
+                board.getVehicle('A').orElseThrow().getColumn());
+    }
+
+    @Test
+    void shouldRejectVehicleOutsideRectangularBoard() {
+        Board board = new Board(6, 12);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> board.addVehicle(
+                        new Vehicle('A', 2, true, 2, 11)));
+    }
+
+    @Test
+    void shouldRejectVerticalVehicleOutsideRectangularBoard() {
+        Board board = new Board(6, 12);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> board.addVehicle(
+                        new Vehicle('A', 2, false, 5, 3)));
+    }
+
+    @Test
+    void shouldMoveVehicleOnRectangularBoard() {
+        Board board = new Board(6, 12);
+        board.addVehicle(new Vehicle('A', 2, true, 2, 0));
+
+        assertTrue(board.moveVehicle('A', 10));
+
+        assertEquals(
+                10,
+                board.getVehicle('A').orElseThrow().getColumn());
     }
 }

@@ -83,6 +83,7 @@ class GameTest {
                 IllegalArgumentException.class,
                 () -> new Game(board, playerOne, playerOne));
     }
+
     @Test
     void shouldWinAutomaticallyWhenTargetReachesExit() {
         Board targetBoard = new Board(6);
@@ -96,5 +97,20 @@ class GameTest {
         assertTrue(targetGame.isFinished());
         assertEquals(playerOne, targetGame.getWinner());
         assertEquals(1, playerOne.getWins());
+    }
+
+    @Test
+    void shouldWinAutomaticallyWhenComputerTargetReachesExit() {
+        Board targetBoard = new Board(6);
+        targetBoard.addVehicle(new Vehicle('B', 2, true, 3, 1));
+        targetBoard.setTargetVehicle(PlayerType.COMPUTER, 'B');
+
+        Game targetGame = new Game(
+                targetBoard, playerTwo, playerOne);
+
+        assertTrue(targetGame.makeMove('B', -1));
+        assertTrue(targetGame.isFinished());
+        assertEquals(playerTwo, targetGame.getWinner());
+        assertEquals(1, playerTwo.getWins());
     }
 }
